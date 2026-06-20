@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMate - 대학생 과제 관리</title>
+    <style>
+        /* CSS 변수 설정 */
+        :root {
+            --primary-color: #3b82f6;
+            --primary-dark: #2563eb;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --border-color: #e2e8f0;
+            --danger-color: #ef4444;
+            --success-color: #10b981;
+            --pending-color: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        /* 입력 폼 */
+        .card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        button.add-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button.add-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* 과제 목록 */
+        .task-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .task-item {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .subject-tag {
+            background: #eff6ff;
+            color: var(--primary-color);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            display: inline-block;
+        }
+
+        .task-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .d-day {
+            font-weight: 800;
+            color: var(--danger-color);
+            font-size: 0.9rem;
+        }
+
+        .d-day.completed {
+            color: var(--text-sub);
+            text-decoration: line-through;
+        }
+
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .status-select {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .delete-btn:hover {
+            color: var(--danger-color);
+        }
+
+        /* 빈 상태 처리 */
+        .empty-msg {
+            text-align: center;
+            color: var(--text-sub);
+            margin-top: 40px;
+        }
+
+        /* 상태별 스타일 */
+        .status-todo { border-left: 5px solid var(--text-sub); }
+        .status-doing { border-left: 5px solid var(--pending-color); }
+        .status-done { border-left: 5px solid var(--success-color); opacity: 0.8; }
+
+        @media (max-width: 480px) {
+            body { padding: 15px; }
+            header h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>TaskMate</h1>
+        <p>오늘의 과제를 내일로 미루지 말자!</p>
+    </header>
+
+    <!-- 입력 섹션 -->
+    <div class="card">
+        <div class="input-group">
+            <label for="subject">과목명</label>
+            <input type="text" id="subject" placeholder="예: 알고리즘">
+        </div>
+        <div class="input-group">
+            <label for="taskName">과제명</label>
+            <input type="text" id="taskName" placeholder="예: 중간고사 대체 과제">
+        </div>
+        <div class="input-group">
+            <label for="deadline">마감일</label>
+            <input type="date" id="deadline">
+        </div>
+        <button class="add-btn" onclick="addTask()">과제 추가하기</button>
+    </div>
+
+    <!-- 리스트 섹션 -->
+    <div id="task-list" class="task-list">
+        <!-- 과제 아이템이 여기에 생성됨 -->
+    </div>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    // 과제 추가 함수
+    function addTask() {
+        const subject = document.getElementById('subject').value;
+        const taskName = document.getElementById('taskName').value;
+        const deadline = document.getElementById('deadline').value;
+
+        if (!subject || !taskName || !deadline) {
+            alert('모든 필드를 입력해주세요!');
+            return;
+        }
+
+        const newTask = {
+            id: Date.now(),
+            subject,
+            taskName,
+            deadline,
+            status: 'todo' // todo, doing, done
+        };
+
+        tasks.push(newTask);
+        saveTasks();
+        renderTasks();
+
+        // 입력창 초기화
+        document.getElementById('subject').value = '';
+        document.getElementById('taskName').value = '';
+        document.getElementById('deadline').value = '';
+    }
+
+    // 과제 삭제 함수
+    function deleteTask(id) {
+        if(confirm('과제를 삭제하시겠습니까?')) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+    }
+
+    // 상태 변경 함수
+    function updateStatus(id, newStatus) {
+        tasks = tasks.map(task => {
+            if (task.id === id) {
+                return { ...task, status: newStatus };
+            }
+            return task;
+        });
+        saveTasks();
+        renderTasks();
+    }
+
+    // LocalStorage 저장
+    function saveTasks() {
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    // D-Day 계산 함수
+    function calculateDDay(deadline) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const target = new Date(deadline);
+        target.setHours(0, 0, 0, 0);
+
+        const diffTime = target - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 0) return 'D-Day';
+        if (diffDays < 0) return `마감 ${Math.abs(diffDays)}일 지남`;
+        return `D-${diffDays}`;
+    }
+
+    // 화면 그리기 함수
+    function renderTasks() {
+        const taskList = document.getElementById('task-list');
+        
+        if (tasks.length === 0) {
+            taskList.innerHTML = '<p class="empty-msg">등록된 과제가 없습니다. 자유를 만끽하세요!</p>';
+            return;
+        }
+
+        // 마감일 순으로 정렬 (선택사항)
+        tasks.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+
+        taskList.innerHTML = tasks.map(task => {
+            const dDay = calculateDDay(task.deadline);
+            const statusClass = `status-${task.status}`;
+            const isDone = task.status === 'done';
+
+            return `
+                <div class="task-item ${statusClass}">
+                    <div class="task-header">
+                        <div>
+                            <span class="subject-tag">${task.subject}</span>
+                            <div class="task-title">${task.taskName}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-sub);">마감: ${task.deadline}</div>
+                        </div>
+                        <div class="d-day ${isDone ? 'completed' : ''}">${isDone ? '완료됨' : dDay}</div>
+                    </div>
+                    <div class="task-footer">
+                        <select class="status-select" onchange="updateStatus(${task.id}, this.value)">
+                            <option value="todo" ${task.status === 'todo' ? 'selected' : ''}>진행 전</option>
+                            <option value="doing" ${task.status === 'doing' ? 'selected' : ''}>진행 중</option>
+                            <option value="done" ${task.status === 'done' ? 'selected' : ''}>완료</option>
+                        </select>
+                        <button class="delete-btn" onclick="deleteTask(${task.id})">삭제</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // 초기 실행
+    renderTasks();
+</script>
+
+</body>
+</html>
